@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>前歯部ディスクレパンシー計算</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    background: #f0f4f8;
+    color: #2d3748;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #2b6cb0;
+    margin-bottom: 20px;
+    letter-spacing: 0.02em;
+  }
+
+  .gender-selector {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .gender-btn {
+    flex: 1;
+    max-width: 140px;
+    padding: 12px 0;
+    border: 2px solid #bee3f8;
+    border-radius: 10px;
+    background: #fff;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #4a5568;
+  }
+
+  .gender-btn.active-male {
+    background: #2b6cb0;
+    border-color: #2b6cb0;
+    color: #fff;
+  }
+
+  .gender-btn.active-female {
+    background: #d53f8c;
+    border-color: #d53f8c;
+    color: #fff;
+  }
+
+  .jaw-section {
+    background: #fff;
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  }
+
+  .jaw-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .jaw-title.upper { color: #2b6cb0; }
+  .jaw-title.lower { color: #2f855a; }
+
+  .jaw-title .icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .jaw-title.upper .icon { background: #2b6cb0; }
+  .jaw-title.lower .icon { background: #2f855a; }
+
+  .field-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 10px;
+  }
+
+  .field-label {
+    flex: 1;
+    font-size: 0.88rem;
+    color: #4a5568;
+    line-height: 1.3;
+  }
+
+  .field-label .sub {
+    font-size: 0.76rem;
+    color: #718096;
+  }
+
+  .field-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  input[type="number"] {
+    width: 80px;
+    padding: 8px 10px;
+    border: 1.5px solid #cbd5e0;
+    border-radius: 8px;
+    font-size: 1rem;
+    text-align: right;
+    appearance: none;
+    -webkit-appearance: none;
+    color: #2d3748;
+    background: #f7fafc;
+    transition: border-color 0.2s;
+  }
+
+  input[type="number"]:focus {
+    outline: none;
+    border-color: #4299e1;
+    background: #fff;
+  }
+
+  .unit { font-size: 0.82rem; color: #718096; }
+
+  .calc-field {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .calc-value {
+    width: 80px;
+    padding: 8px 10px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 1rem;
+    text-align: right;
+    background: #ebf4ff;
+    color: #2b6cb0;
+    font-weight: 600;
+  }
+
+  .divider {
+    height: 1px;
+    background: #e2e8f0;
+    margin: 12px 0;
+  }
+
+  .result-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .result-label {
+    flex: 1;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #2d3748;
+  }
+
+  .result-box {
+    width: 90px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    text-align: right;
+    transition: all 0.3s;
+  }
+
+  .result-positive {
+    background: #c6f6d5;
+    color: #22543d;
+    border: 2px solid #9ae6b4;
+  }
+
+  .result-negative {
+    background: #fed7d7;
+    color: #742a2a;
+    border: 2px solid #fc8181;
+  }
+
+  .result-zero {
+    background: #e2e8f0;
+    color: #4a5568;
+    border: 2px solid #cbd5e0;
+  }
+
+  .hint {
+    text-align: center;
+    font-size: 0.78rem;
+    color: #a0aec0;
+    margin-top: 6px;
+  }
+
+  .formula-note {
+    font-size: 0.73rem;
+    color: #a0aec0;
+    text-align: right;
+    margin-top: 2px;
+  }
+
+  .reset-btn {
+    display: block;
+    width: 100%;
+    max-width: 200px;
+    margin: 20px auto 0;
+    padding: 12px;
+    background: #e2e8f0;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    color: #4a5568;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.2s;
+  }
+
+  .reset-btn:hover { background: #cbd5e0; }
+</style>
+</head>
+<body>
+
+<h1>小児前歯部ディスクレパンシー計算</h1>
+
+<!-- 性別選択 -->
+<div class="gender-selector">
+  <button class="gender-btn active-male" id="btn-male" onclick="setGender('male')">♂ 男子</button>
+  <button class="gender-btn" id="btn-female" onclick="setGender('female')">♀ 女子</button>
+</div>
+
+<!-- 上顎 -->
+<div class="jaw-section">
+  <div class="jaw-title upper">
+    <span class="icon">上</span>上顎
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">c-c 近心タクトポイント間<div class="sub">（上顎）</div></div>
+    <div class="field-input-wrap">
+      <input type="number" id="cc-upper" step="0.01" min="0" placeholder="0.00" oninput="calc()">
+      <span class="unit">mm</span>
+    </div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">上顎中切歯 幅径<div class="sub">（1本）</div></div>
+    <div class="field-input-wrap">
+      <input type="number" id="upper-central" step="0.01" min="0" placeholder="0.00" oninput="calc()">
+      <span class="unit">mm</span>
+    </div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">上顎側切歯 幅径<div class="sub">（計算値・1本）</div></div>
+    <div class="calc-field">
+      <div class="calc-value" id="upper-lateral">—</div>
+      <span class="unit">mm</span>
+    </div>
+  </div>
+  <div class="formula-note" id="formula-upper-lateral"></div>
+
+  <div class="divider"></div>
+
+  <div class="result-row">
+    <div class="result-label">ディスクレパンシー（上顎）</div>
+    <div class="result-box result-zero" id="disc-upper">—</div>
+    <span class="unit">mm</span>
+  </div>
+</div>
+
+<!-- 下顎 -->
+<div class="jaw-section">
+  <div class="jaw-title lower">
+    <span class="icon">下</span>下顎
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">c-c 近心タクトポイント間<div class="sub">（下顎）</div></div>
+    <div class="field-input-wrap">
+      <input type="number" id="cc-lower" step="0.01" min="0" placeholder="0.00" oninput="calc()">
+      <span class="unit">mm</span>
+    </div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">下顎中切歯 幅径<div class="sub">（1本）</div></div>
+    <div class="field-input-wrap">
+      <input type="number" id="lower-central" step="0.01" min="0" placeholder="0.00" oninput="calc()">
+      <span class="unit">mm</span>
+    </div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">下顎側切歯 幅径<div class="sub">（計算値・1本）</div></div>
+    <div class="calc-field">
+      <div class="calc-value" id="lower-lateral">—</div>
+      <span class="unit">mm</span>
+    </div>
+  </div>
+  <div class="formula-note" id="formula-lower-lateral"></div>
+
+  <div class="divider"></div>
+
+  <div class="result-row">
+    <div class="result-label">ディスクレパンシー（下顎）</div>
+    <div class="result-box result-zero" id="disc-lower">—</div>
+    <span class="unit">mm</span>
+  </div>
+</div>
+
+<div class="hint">正の値 = スペース余剰　／　負の値 = スペース不足</div>
+
+<button class="reset-btn" onclick="resetAll()">リセット</button>
+
+<script>
+const COEFFICIENTS = {
+  male: {
+    upper: { mean_lateral: 7.08, mean_central: 8.54 },
+    lower: { mean_lateral: 6.03, mean_central: 5.44 }
+  },
+  female: {
+    upper: { mean_lateral: 6.64, mean_central: 8.24 },
+    lower: { mean_lateral: 5.81, mean_central: 5.19 }
+  }
+};
+
+let gender = 'male';
+
+function setGender(g) {
+  gender = g;
+  document.getElementById('btn-male').className = 'gender-btn' + (g === 'male' ? ' active-male' : '');
+  document.getElementById('btn-female').className = 'gender-btn' + (g === 'female' ? ' active-female' : '');
+  calc();
+}
+
+function fmt(val) {
+  return val.toFixed(2);
+}
+
+function setResult(id, val) {
+  const el = document.getElementById(id);
+  if (val === null) {
+    el.textContent = '—';
+    el.className = 'result-box result-zero';
+    return;
+  }
+  el.textContent = fmt(val);
+  if (val > 0) el.className = 'result-box result-positive';
+  else if (val < 0) el.className = 'result-box result-negative';
+  else el.className = 'result-box result-zero';
+}
+
+function calc() {
+  const coef = COEFFICIENTS[gender];
+
+  const ccUpper = parseFloat(document.getElementById('cc-upper').value);
+  const ccLower = parseFloat(document.getElementById('cc-lower').value);
+  const upperCentral = parseFloat(document.getElementById('upper-central').value);
+  const lowerCentral = parseFloat(document.getElementById('lower-central').value);
+
+  // 上顎側切歯
+  if (!isNaN(upperCentral) && upperCentral > 0) {
+    const ul = coef.upper.mean_lateral / coef.upper.mean_central * upperCentral;
+    document.getElementById('upper-lateral').textContent = fmt(ul);
+    document.getElementById('formula-upper-lateral').textContent =
+      `${coef.upper.mean_lateral} / ${coef.upper.mean_central} × ${fmt(upperCentral)}`;
+
+    if (!isNaN(ccUpper) && ccUpper > 0) {
+      setResult('disc-upper', ccUpper - 2 * (upperCentral + ul));
+    } else {
+      setResult('disc-upper', null);
+    }
+  } else {
+    document.getElementById('upper-lateral').textContent = '—';
+    document.getElementById('formula-upper-lateral').textContent = '';
+    setResult('disc-upper', null);
+  }
+
+  // 下顎側切歯
+  if (!isNaN(lowerCentral) && lowerCentral > 0) {
+    const ll = coef.lower.mean_lateral / coef.lower.mean_central * lowerCentral;
+    document.getElementById('lower-lateral').textContent = fmt(ll);
+    document.getElementById('formula-lower-lateral').textContent =
+      `${coef.lower.mean_lateral} / ${coef.lower.mean_central} × ${fmt(lowerCentral)}`;
+
+    if (!isNaN(ccLower) && ccLower > 0) {
+      setResult('disc-lower', ccLower - 2 * (lowerCentral + ll));
+    } else {
+      setResult('disc-lower', null);
+    }
+  } else {
+    document.getElementById('lower-lateral').textContent = '—';
+    document.getElementById('formula-lower-lateral').textContent = '';
+    setResult('disc-lower', null);
+  }
+}
+
+function resetAll() {
+  ['cc-upper', 'cc-lower', 'upper-central', 'lower-central'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  calc();
+}
+</script>
+</body>
+</html>
